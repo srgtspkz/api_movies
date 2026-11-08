@@ -1,0 +1,8 @@
+"""Константы приложения newfilms."""
+
+TITLE_MAX_LENGTH = 255
+IMAGE_UPLOAD_PATH = "movies/"
+PREVIEW_WIDTH = 40
+PREVIEW_HEIGHT = 40
+EXPORT_FILENAME = "movies"
+SHORT_FILM_MAX_DURATION = 40
