@@ -1,0 +1,12 @@
+venv/
+.env
+.git/
+.gitignore
+.mypy_cache/
+__pycache__/
+*.pyc
+data/
+static/
+media/
+nginx/
+README.md
