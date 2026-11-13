@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16.15
+    env_file: .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    image: srgtspkz/api_movies_backend:latest
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - static:/app/static
+      - ./media:/app/media
+    command: >
+      sh -c "python manage.py migrate &&
+      python manage.py collectstatic --noinput &&
+      gunicorn backend.wsgi:application --bind 0.0.0.0:8000"
+    restart: unless-stopped
+
+  nginx:
+    image: srgtspkz/api_movies_nginx:latest
+    ports:
+      - "127.0.0.1:8000:80"
+    volumes:
+      - static:/static
+      - ./media:/media
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  static:
