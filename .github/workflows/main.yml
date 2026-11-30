@@ -68,3 +68,33 @@ jobs:
           context: ./nginx
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/api_movies_nginx:latest
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs:
+      - build_backend
+      - build_nginx
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+
+      - name: Скопировать docker-compose.production.yml на сервер
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          password: ${{ secrets.PASSWORD }}
+          source: docker-compose.production.yml
+          target: api_movies
+
+      - name: Обновить контейнеры на сервере
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          password: ${{ secrets.PASSWORD }}
+          script: |
+            cd ~/api_movies
+            docker compose -f docker-compose.production.yml pull
+            docker compose -f docker-compose.production.yml up -d
+            docker image prune -f
